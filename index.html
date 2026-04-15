@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Health Risk Assessment System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ── RESET & VARIABLES ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-base    : #0a0e1a;
+  --bg-card    : #0f1525;
+  --bg-input   : #131929;
+  --bg-hover   : #1a2235;
+  --border     : #1e2d47;
+  --border-lit : #2a3f60;
+
+  --text-primary  : #e8edf5;
+  --text-secondary: #7a8fa8;
+  --text-muted    : #3d5270;
+
+  --accent     : #00d4aa;   /* medical teal */
+  --accent-dim : #00d4aa22;
+  --accent-glow: #00d4aa44;
+
+  --low      : #2dd4a0;
+  --medium   : #f0b429;
+  --high     : #f06b29;
+  --critical : #e53e3e;
+
+  --low-bg      : #2dd4a012;
+  --medium-bg   : #f0b42912;
+  --high-bg     : #f06b2912;
+  --critical-bg : #e53e3e12;
+
+  --font-display: 'Syne', sans-serif;
+  --font-mono   : 'DM Mono', monospace;
+
+  --radius : 10px;
+  --shadow : 0 4px 32px #00000055;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family     : var(--font-mono);
+  background-color: var(--bg-base);
+  color           : var(--text-primary);
+  min-height      : 100vh;
+  line-height     : 1.6;
+  /* subtle dot grid */
+  background-image: radial-gradient(circle, #1a2a4022 1px, transparent 1px);
+  background-size : 28px 28px;
+}
+
+/* ── HEADER ──────────────────────────────────────────────────────────────── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding      : 18px 40px;
+  display      : flex;
+  align-items  : center;
+  gap          : 14px;
+  background   : #0a0e1aee;
+  backdrop-filter: blur(12px);
+  position     : sticky;
+  top          : 0;
+  z-index      : 100;
+}
+
+.logo-mark {
+  width : 36px; height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #0088cc);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size  : 15px;
+  color      : var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color    : var(--text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 300;
+}
+
+.header-status {
+  margin-left : auto;
+  display     : flex;
+  align-items : center;
+  gap         : 8px;
+  font-size   : 11px;
+  color       : var(--text-secondary);
+}
+
+.status-dot {
+  width : 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--low);
+  box-shadow: 0 0 6px var(--low);
+  animation : pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ── LAYOUT ──────────────────────────────────────────────────────────────── */
+.container {
+  max-width: 1200px;
+  margin   : 0 auto;
+  padding  : 32px 40px 64px;
+  display  : grid;
+  grid-template-columns: 1fr 420px;
+  gap      : 28px;
+  align-items: start;
+}
+
+/* ── SECTION LABELS ──────────────────────────────────────────────────────── */
+.section-label {
+  font-family  : var(--font-display);
+  font-size    : 10px;
+  font-weight  : 700;
+  letter-spacing: 0.18em;
+  color        : var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display      : flex;
+  align-items  : center;
+  gap          : 8px;
+}
+.section-label::after {
+  content   : '';
+  flex      : 1;
+  height    : 1px;
+  background: var(--border);
+}
+
+/* ── CARDS ───────────────────────────────────────────────────────────────── */
+.card {
+  background   : var(--bg-card);
+  border       : 1px solid var(--border);
+  border-radius: var(--radius);
+  padding      : 24px;
+}
+
+/* ── FORM GRID ───────────────────────────────────────────────────────────── */
+.form-group-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group {
+  display       : flex;
+  flex-direction: column;
+  gap           : 5px;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size    : 10px;
+  font-weight  : 500;
+  color        : var(--text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+input, select {
+  background   : var(--bg-input);
+  border       : 1px solid var(--border);
+  border-radius: 6px;
+  color        : var(--text-primary);
+  font-family  : var(--font-mono);
+  font-size    : 13px;
+  padding      : 9px 12px;
+  width        : 100%;
+  transition   : border-color 0.2s, box-shadow 0.2s;
+  outline      : none;
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow  : 0 0 0 3px var(--accent-dim);
+}
+
+select option { background: var(--bg-card); }
+
+input[type="range"] {
+  padding: 4px 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.range-display {
+  font-size: 11px;
+  color    : var(--accent);
+  text-align: right;
+  font-weight: 500;
+}
+
+/* ── TOGGLE PILLS ────────────────────────────────────────────────────────── */
+.toggle-group {
+  display: flex;
+  gap    : 6px;
+}
+
+.toggle-btn {
+  flex         : 1;
+  padding      : 7px 0;
+  border       : 1px solid var(--border);
+  border-radius: 5px;
+  background   : var(--bg-input);
+  color        : var(--text-secondary);
+  font-family  : var(--font-mono);
+  font-size    : 12px;
+  cursor       : pointer;
+  text-align   : center;
+  transition   : all 0.15s;
+  user-select  : none;
+}
+
+.toggle-btn:hover { border-color: var(--border-lit); color: var(--text-primary); }
+.toggle-btn.active {
+  background  : var(--accent-dim);
+  border-color: var(--accent);
+  color       : var(--accent);
+}
+
+/* ── SUBMIT ──────────────────────────────────────────────────────────────── */
+.btn-submit {
+  width        : 100%;
+  padding      : 13px;
+  margin-top   : 8px;
+  background   : linear-gradient(135deg, #00c49a, #0088cc);
+  border       : none;
+  border-radius: 7px;
+  color        : #0a0e1a;
+  font-family  : var(--font-display);
+  font-size    : 14px;
+  font-weight  : 700;
+  letter-spacing: 0.05em;
+  cursor       : pointer;
+  transition   : opacity 0.2s, transform 0.15s;
+  display      : flex;
+  align-items  : center;
+  justify-content: center;
+  gap          : 8px;
+}
+
+.btn-submit:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+.btn-submit:active:not(:disabled){ transform: translateY(0); }
+.btn-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.spinner {
+  width : 16px; height: 16px;
+  border: 2px solid #0a0e1a44;
+  border-top-color: #0a0e1a;
+  border-radius   : 50%;
+  animation: spin 0.6s linear infinite;
+  display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── RESULT PANEL ────────────────────────────────────────────────────────── */
+.result-panel {
+  position: sticky;
+  top     : 76px;
+}
+
+.result-placeholder {
+  display      : flex;
+  flex-direction: column;
+  align-items  : center;
+  justify-content: center;
+  gap          : 12px;
+  padding      : 48px 24px;
+  color        : var(--text-muted);
+  text-align   : center;
+}
+
+.result-placeholder .icon { font-size: 40px; opacity: 0.4; }
+.result-placeholder p {
+  font-size: 12px;
+  line-height: 1.7;
+  max-width: 220px;
+}
+
+/* ── VULNERABILITY BADGE ─────────────────────────────────────────────────── */
+.vuln-badge {
+  border-radius: var(--radius);
+  padding      : 20px;
+  margin-bottom: 20px;
+  text-align   : center;
+  border       : 1px solid;
+  animation    : fadeUp 0.4s ease both;
+}
+
+.vuln-level {
+  font-family  : var(--font-display);
+  font-size    : 28px;
+  font-weight  : 800;
+  letter-spacing: 0.06em;
+  display      : block;
+  margin-bottom: 4px;
+}
+
+.vuln-score-label {
+  font-size: 11px;
+  color    : inherit;
+  opacity  : 0.7;
+}
+
+.vuln-score-val {
+  font-size  : 13px;
+  font-weight: 600;
+}
+
+/* ── SCORE BAR ───────────────────────────────────────────────────────────── */
+.score-bar-wrap {
+  background   : var(--bg-input);
+  border-radius: 4px;
+  height       : 6px;
+  margin-top   : 10px;
+  overflow     : hidden;
+}
+
+.score-bar-fill {
+  height       : 100%;
+  border-radius: 4px;
+  transition   : width 0.8s cubic-bezier(.22,1,.36,1);
+  width        : 0%;
+}
+
+/* ── RESULT ROWS ─────────────────────────────────────────────────────────── */
+.result-row {
+  display        : flex;
+  justify-content: space-between;
+  align-items    : center;
+  padding        : 11px 0;
+  border-bottom  : 1px solid var(--border);
+  animation      : fadeUp 0.4s ease both;
+}
+
+.result-row:last-child { border-bottom: none; }
+
+.result-row-label {
+  font-size: 11px;
+  color    : var(--text-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.result-row-val {
+  font-size  : 13px;
+  font-weight: 500;
+  color      : var(--text-primary);
+  text-align : right;
+}
+
+.result-row-val.accent { color: var(--accent); }
+.result-row-val.warn   { color: var(--medium); }
+.result-row-val.danger { color: var(--high); }
+.result-row-val.crit   { color: var(--critical); }
+.result-row-val.ok     { color: var(--low); }
+
+/* ── PROB METER ──────────────────────────────────────────────────────────── */
+.prob-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prob-bar-bg {
+  width        : 80px;
+  height       : 5px;
+  background   : var(--bg-input);
+  border-radius: 3px;
+  overflow     : hidden;
+}
+
+.prob-bar {
+  height       : 100%;
+  border-radius: 3px;
+  transition   : width 0.7s cubic-bezier(.22,1,.36,1);
+}
+
+/* ── CLUSTER CHIP ────────────────────────────────────────────────────────── */
+.chip {
+  display      : inline-flex;
+  align-items  : center;
+  gap          : 5px;
+  padding      : 3px 9px;
+  border-radius: 20px;
+  font-size    : 11px;
+  font-weight  : 500;
+}
+
+/* ── META ROW ────────────────────────────────────────────────────────────── */
+.meta-row {
+  font-size : 10px;
+  color     : var(--text-muted);
+  text-align: center;
+  padding-top: 14px;
+  letter-spacing: 0.05em;
+}
+
+/* ── ERROR BANNER ────────────────────────────────────────────────────────── */
+.error-banner {
+  background   : #e53e3e12;
+  border       : 1px solid #e53e3e44;
+  border-radius: 7px;
+  padding      : 12px 14px;
+  font-size    : 12px;
+  color        : #fc8181;
+  margin-bottom: 12px;
+  display      : none;
+  animation    : fadeUp 0.3s ease;
+}
+
+/* ── SECTION HEADINGS ────────────────────────────────────────────────────── */
+.form-section-title {
+  font-family  : var(--font-display);
+  font-size    : 11px;
+  font-weight  : 700;
+  color        : var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin       : 20px 0 10px;
+  padding-bottom: 8px;
+  border-bottom : 1px solid var(--border);
+}
+.form-section-title:first-child { margin-top: 0; }
+
+/* ── ANIMATIONS ──────────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── LEVEL COLOURS ───────────────────────────────────────────────────────── */
+.level-low      { color: var(--low);      background: var(--low-bg);      border-color: var(--low);      }
+.level-medium   { color: var(--medium);   background: var(--medium-bg);   border-color: var(--medium);   }
+.level-high     { color: var(--high);     background: var(--high-bg);     border-color: var(--high);     }
+.level-critical { color: var(--critical); background: var(--critical-bg); border-color: var(--critical); }
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .container { grid-template-columns: 1fr; padding: 20px; }
+  .result-panel { position: static; }
+  header { padding: 14px 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo-mark">🫀</div>
+  <div>
+    <div class="logo-text">HealthRisk AI</div>
+    <div class="logo-sub">Socio-Economic Risk Prediction System</div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot" id="apiDot"></div>
+    <span id="apiStatus">Connecting…</span>
+  </div>
+</header>
+
+<!-- ── MAIN LAYOUT ─────────────────────────────────────────────────────────── -->
+<div class="container">
+
+  <!-- ════════ LEFT: FORM ════════ -->
+  <div>
+    <div class="section-label">Patient Assessment Form</div>
+
+    <div class="card">
+      <div id="errorBanner" class="error-banner"></div>
+
+      <!-- ── CLINICAL VITALS ─────────────────────────────────────────────── -->
+      <div class="form-section-title">📋 Clinical Vitals</div>
+      <div class="form-group-grid">
+
+        <div class="form-group">
+          <label>Age (years)</label>
+          <input type="number" id="age" min="18" max="100" value="50" />
+        </div>
+
+        <div class="form-group">
+          <label>Sex</label>
+          <div class="toggle-group" id="sexToggle">
+            <div class="toggle-btn active" data-val="1">Male</div>
+            <div class="toggle-btn"        data-val="0">Female</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Resting BP (mm Hg)</label>
+          <input type="number" id="trestbps" min="80" max="220" value="130" />
+        </div>
+
+        <div class="form-group">
+          <label>Serum Cholesterol (mg/dl)</label>
+          <input type="number" id="chol" min="100" max="600" value="240" />
+        </div>
+
+        <div class="form-group">
+          <label>BMI</label>
+          <input type="number" id="bmi" min="10" max="70" step="0.1" value="27.5" />
+        </div>
+
+        <div class="form-group">
+          <label>Max Heart Rate (thalach)</label>
+          <input type="number" id="thalach" min="60" max="220" value="150" />
+        </div>
+
+        <div class="form-group">
+          <label>ST Depression (oldpeak)</label>
+          <input type="number" id="oldpeak" min="0" max="7" step="0.1" value="1.0" />
+        </div>
+
+        <div class="form-group">
+          <label>Fasting Blood Sugar &gt;120</label>
+          <div class="toggle-group" id="fbsToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Chest Pain Type (cp)</label>
+          <select id="cp">
+            <option value="1">1 — Typical Angina</option>
+            <option value="2">2 — Atypical Angina</option>
+            <option value="3" selected>3 — Non-anginal</option>
+            <option value="4">4 — Asymptomatic</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Resting ECG (restecg)</label>
+          <select id="restecg">
+            <option value="0">0 — Normal</option>
+            <option value="1">1 — ST-T Abnormality</option>
+            <option value="2" selected>2 — LV Hypertrophy</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Exercise Angina</label>
+          <div class="toggle-group" id="exangToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Slope of ST Segment</label>
+          <select id="slope">
+            <option value="1">1 — Upsloping</option>
+            <option value="2" selected>2 — Flat</option>
+            <option value="3">3 — Downsloping</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Major Vessels (ca) 0–4</label>
+          <input type="number" id="ca" min="0" max="4" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Thalassemia (thal)</label>
+          <select id="thal">
+            <option value="3" selected>3 — Normal</option>
+            <option value="6">6 — Fixed Defect</option>
+            <option value="7">7 — Reversible Defect</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── LIFESTYLE ───────────────────────────────────────────────────── -->
+      <div class="form-section-title">🌿 Lifestyle & Health History</div>
+      <div class="form-group-grid">
+
+        <div class="form-group">
+          <label>High Blood Pressure</label>
+          <div class="toggle-group" id="highBpToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>High Cholesterol</label>
+          <div class="toggle-group" id="highCholToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Smoker</label>
+          <div class="toggle-group" id="smokerToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Physical Activity</label>
+          <div class="toggle-group" id="physToggle">
+            <div class="toggle-btn"        data-val="0">No</div>
+            <div class="toggle-btn active" data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Prior Stroke</label>
+          <div class="toggle-group" id="strokeToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Heart Attack History</label>
+          <div class="toggle-group" id="heartHistToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Eats Fruits Daily</label>
+          <div class="toggle-group" id="fruitsToggle">
+            <div class="toggle-btn"        data-val="0">No</div>
+            <div class="toggle-btn active" data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Eats Vegetables Daily</label>
+          <div class="toggle-group" id="veggiesToggle">
+            <div class="toggle-btn"        data-val="0">No</div>
+            <div class="toggle-btn active" data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Difficulty Walking</label>
+          <div class="toggle-group" id="diffWalkToggle">
+            <div class="toggle-btn active" data-val="0">No</div>
+            <div class="toggle-btn"        data-val="1">Yes</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>General Health (1=Exc · 5=Poor)</label>
+          <input type="range" id="genHealth" min="1" max="5" value="3"
+                 oninput="document.getElementById('genHealthVal').textContent=this.value" />
+          <div class="range-display"><span id="genHealthVal">3</span> / 5</div>
+        </div>
+
+        <div class="form-group">
+          <label>Bad Mental Health Days / month</label>
+          <input type="number" id="mentHealth" min="0" max="30" value="3" />
+        </div>
+
+        <div class="form-group">
+          <label>Bad Physical Health Days / month</label>
+          <input type="number" id="physHealth" min="0" max="30" value="3" />
+        </div>
+      </div>
+
+      <!-- ── SOCIO-ECONOMIC ──────────────────────────────────────────────── -->
+      <div class="form-section-title">💼 Socio-Economic Profile</div>
+      <div class="form-group-grid">
+
+        <div class="form-group">
+          <label>Education Level (1–16)</label>
+          <input type="number" id="educationNum" min="1" max="16" value="10" />
+        </div>
+
+        <div class="form-group">
+          <label>Hours per Week</label>
+          <input type="number" id="hoursPerWeek" min="1" max="99" value="40" />
+        </div>
+
+        <div class="form-group">
+          <label>Capital Gain ($)</label>
+          <input type="number" id="capitalGain" min="0" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Capital Loss ($)</label>
+          <input type="number" id="capitalLoss" min="0" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Work Class</label>
+          <select id="workclass">
+            <option value="Private" selected>Private</option>
+            <option value="Self-emp-not-inc">Self-Employed</option>
+            <option value="Local-gov">Local Gov</option>
+            <option value="State-gov">State Gov</option>
+            <option value="Federal-gov">Federal Gov</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Marital Status</label>
+          <select id="maritalStatus">
+            <option value="Never-married" selected>Never Married</option>
+            <option value="Married-civ-spouse">Married</option>
+            <option value="Divorced">Divorced</option>
+            <option value="Widowed">Widowed</option>
+            <option value="Separated">Separated</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Occupation</label>
+          <select id="occupation">
+            <option value="Other-service" selected>Other Service</option>
+            <option value="Prof-specialty">Prof. Specialty</option>
+            <option value="Exec-managerial">Exec-Managerial</option>
+            <option value="Adm-clerical">Admin / Clerical</option>
+            <option value="Sales">Sales</option>
+            <option value="Craft-repair">Craft / Repair</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Relationship</label>
+          <select id="relationship">
+            <option value="Not-in-family" selected>Not in Family</option>
+            <option value="Husband">Husband</option>
+            <option value="Wife">Wife</option>
+            <option value="Own-child">Own Child</option>
+            <option value="Unmarried">Unmarried</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── INSURANCE INPUTS ────────────────────────────────────────────── -->
+      <div class="form-section-title">🏥 Insurance & Cost Factors</div>
+      <div class="form-group-grid">
+
+        <div class="form-group">
+          <label>BMI (for cost model)</label>
+          <input type="number" id="insBmi" min="10" max="70" step="0.1" value="27.5" />
+        </div>
+
+        <div class="form-group">
+          <label>Children / Dependants</label>
+          <input type="number" id="children" min="0" max="10" value="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Region</label>
+          <select id="region">
+            <option value="southeast" selected>Southeast</option>
+            <option value="northeast">Northeast</option>
+            <option value="southwest">Southwest</option>
+            <option value="northwest">Northwest</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Smoker (insurance)</label>
+          <div class="toggle-group" id="insSmokerToggle">
+            <div class="toggle-btn active" data-val="no">No</div>
+            <div class="toggle-btn"        data-val="yes">Yes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SUBMIT ──────────────────────────────────────────────────────── -->
+      <button class="btn-submit" id="submitBtn" onclick="submitPrediction()">
+        <div class="spinner" id="spinner"></div>
+        <span id="submitLabel">Run Assessment</span>
+      </button>
+    </div><!-- .card -->
+  </div><!-- left col -->
+
+  <!-- ════════ RIGHT: RESULTS ════════ -->
+  <div class="result-panel">
+    <div class="section-label">Assessment Results</div>
+    <div class="card" id="resultCard">
+      <div class="result-placeholder" id="placeholder">
+        <div class="icon">🩺</div>
+        <p>Fill in the patient data and click <strong>Run Assessment</strong> to generate a risk report.</p>
+      </div>
+      <div id="resultContent" style="display:none;"></div>
+    </div>
+  </div>
+
+</div><!-- .container -->
+
+
+<script>
+/* ── TOGGLE BUTTONS ────────────────────────────────────────────────────────── */
+document.querySelectorAll('.toggle-group').forEach(group => {
+  group.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+});
+
+function toggleVal(id) {
+  const active = document.querySelector(`#${id} .toggle-btn.active`);
+  return active ? active.dataset.val : '0';
+}
+
+/* ── API HEALTH CHECK ──────────────────────────────────────────────────────── */
+const API = 'http://127.0.0.1:8000';
+
+async function checkAPIHealth() {
+  const dot    = document.getElementById('apiDot');
+  const status = document.getElementById('apiStatus');
+  try {
+    const r = await fetch(`${API}/health`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) {
+      dot.style.background    = '#2dd4a0';
+      dot.style.boxShadow     = '0 0 6px #2dd4a0';
+      status.textContent      = 'API Online';
+    } else {
+      throw new Error('not ok');
+    }
+  } catch {
+    dot.style.background  = '#e53e3e';
+    dot.style.boxShadow   = '0 0 6px #e53e3e';
+    dot.style.animation   = 'none';
+    status.textContent    = 'API Offline';
+  }
+}
+
+checkAPIHealth();
+setInterval(checkAPIHealth, 30_000);
+
+/* ── COLLECT FORM DATA ─────────────────────────────────────────────────────── */
+function collectFormData() {
+  const v = (id) => parseFloat(document.getElementById(id).value) || 0;
+  const s = (id) => document.getElementById(id).value;
+
+  return {
+    // Heart
+    age         : v('age'),
+    sex         : parseInt(toggleVal('sexToggle')),
+    cp          : parseInt(s('cp')),
+    trestbps    : v('trestbps'),
+    chol        : v('chol'),
+    fbs         : parseInt(toggleVal('fbsToggle')),
+    restecg     : parseInt(s('restecg')),
+    thalach     : v('thalach'),
+    exang       : parseInt(toggleVal('exangToggle')),
+    oldpeak     : v('oldpeak'),
+    slope       : parseInt(s('slope')),
+    ca          : v('ca'),
+    thal        : parseInt(s('thal')),
+    // Lifestyle
+    high_bp            : parseInt(toggleVal('highBpToggle')),
+    high_chol          : parseInt(toggleVal('highCholToggle')),
+    bmi                : v('bmi'),
+    smoker             : parseInt(toggleVal('smokerToggle')),
+    stroke             : parseInt(toggleVal('strokeToggle')),
+    heart_disease_hist : parseInt(toggleVal('heartHistToggle')),
+    phys_activity      : parseInt(toggleVal('physToggle')),
+    fruits             : parseInt(toggleVal('fruitsToggle')),
+    veggies            : parseInt(toggleVal('veggiesToggle')),
+    gen_health         : parseInt(document.getElementById('genHealth').value),
+    ment_health        : v('mentHealth'),
+    phys_health        : v('physHealth'),
+    diff_walk          : parseInt(toggleVal('diffWalkToggle')),
+    // Socio-economic
+    education_num  : v('educationNum'),
+    hours_per_week : v('hoursPerWeek'),
+    capital_gain   : v('capitalGain'),
+    capital_loss   : v('capitalLoss'),
+    workclass      : s('workclass'),
+    education      : 'HS-grad',
+    marital_status : s('maritalStatus'),
+    occupation     : s('occupation'),
+    relationship   : s('relationship'),
+    race           : 'White',
+    adult_sex      : parseInt(toggleVal('sexToggle')) === 1 ? 'Male' : 'Female',
+    native_country : 'United-States',
+    // Insurance
+    children   : v('children'),
+    region     : s('region'),
+    ins_sex    : parseInt(toggleVal('sexToggle')) === 1 ? 'male' : 'female',
+    ins_smoker : toggleVal('insSmokerToggle'),
+    ins_bmi    : v('insBmi'),
+  };
+}
+
+/* ── SUBMIT PREDICTION ─────────────────────────────────────────────────────── */
+async function submitPrediction() {
+  const btn     = document.getElementById('submitBtn');
+  const spinner = document.getElementById('spinner');
+  const label   = document.getElementById('submitLabel');
+  const errBan  = document.getElementById('errorBanner');
+
+  // Loading state
+  btn.disabled        = true;
+  spinner.style.display = 'block';
+  label.textContent   = 'Analysing…';
+  errBan.style.display = 'none';
+
+  try {
+    const payload = collectFormData();
+    const res = await fetch(`${API}/predict`, {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || 'Prediction failed');
+    }
+
+    const data = await res.json();
+    renderResults(data);
+
+  } catch (e) {
+    errBan.textContent   = `⚠️  ${e.message}`;
+    errBan.style.display = 'block';
+  } finally {
+    btn.disabled          = false;
+    spinner.style.display = 'none';
+    label.textContent     = 'Run Assessment';
+  }
+}
+
+/* ── RENDER RESULTS ────────────────────────────────────────────────────────── */
+function renderResults(d) {
+  document.getElementById('placeholder').style.display    = 'none';
+  const content = document.getElementById('resultContent');
+  content.style.display = 'block';
+
+  const level     = d.vulnerability_level;
+  const levelCls  = {LOW:'level-low', MEDIUM:'level-medium', HIGH:'level-high', CRITICAL:'level-critical'}[level] || 'level-low';
+  const levelIcon = {LOW:'🟢', MEDIUM:'🟡', HIGH:'🔴', CRITICAL:'🚨'}[level] || '⚪';
+  const barColor  = {LOW:'var(--low)', MEDIUM:'var(--medium)', HIGH:'var(--high)', CRITICAL:'var(--critical)'}[level];
+
+  const heartPct  = Math.round(d.heart_risk_probability * 100);
+  const diabPct   = Math.round(d.diabetes_risk_probability * 100);
+
+  const heartColor = heartPct >= 70 ? 'crit' : heartPct >= 50 ? 'danger' : heartPct >= 30 ? 'warn' : 'ok';
+  const diabColor  = diabPct  >= 60 ? 'danger': diabPct  >= 40 ? 'warn'   : 'ok';
+  const incomeColor = d.income_level === '>50K' ? 'ok' : 'warn';
+
+  const costFormatted = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits: 0 })
+    .format(d.predicted_medical_cost);
+
+  // Cluster label
+  const clusterLbl = d.cluster_group === 1 ? 'Risk Cluster' : 'Standard Cluster';
+  const clusterCol = d.cluster_group === 1 ? '#f06b29' : '#2dd4a0';
+
+  content.innerHTML = `
+    <!-- Vulnerability Badge -->
+    <div class="vuln-badge ${levelCls}">
+      <span class="vuln-level">${levelIcon} ${level}</span>
+      <div class="vuln-score-label">Vulnerability Score</div>
+      <div class="vuln-score-val">${d.vulnerability_score.toFixed(1)} / 100</div>
+      <div class="score-bar-wrap" style="margin-top:12px;">
+        <div class="score-bar-fill" id="scoreBar"
+             style="background:${barColor}; width:0%;"></div>
+      </div>
+    </div>
+
+    <!-- Model Results -->
+    <div style="animation-delay:0.05s" class="result-row">
+      <span class="result-row-label">❤️ Heart Disease</span>
+      <span class="result-row-val ${d.heart_disease_prediction==='Yes'?'crit':'ok'}">
+        ${d.heart_disease_prediction === 'Yes' ? '⚠ Detected' : '✓ Not Detected'}
+      </span>
+    </div>
+
+    <div style="animation-delay:0.10s" class="result-row">
+      <span class="result-row-label">❤️ Cardiac Risk</span>
+      <div class="result-row-val ${heartColor} prob-meter">
+        <div class="prob-bar-bg">
+          <div class="prob-bar" id="heartBar" style="background:${barColor};width:0%;"></div>
+        </div>
+        ${heartPct}%
+      </div>
+    </div>
+
+    <div style="animation-delay:0.15s" class="result-row">
+      <span class="result-row-label">🩸 Diabetes Risk</span>
+      <div class="result-row-val ${diabColor} prob-meter">
+        <div class="prob-bar-bg">
+          <div class="prob-bar" id="diabBar" style="background:var(--medium);width:0%;"></div>
+        </div>
+        ${diabPct}%
+      </div>
+    </div>
+
+    <div style="animation-delay:0.20s" class="result-row">
+      <span class="result-row-label">💰 Income Level</span>
+      <span class="result-row-val ${incomeColor}">${d.income_level}</span>
+    </div>
+
+    <div style="animation-delay:0.25s" class="result-row">
+      <span class="result-row-label">🏥 Predicted Cost</span>
+      <span class="result-row-val accent">${costFormatted}</span>
+    </div>
+
+    <div style="animation-delay:0.30s" class="result-row">
+      <span class="result-row-label">📊 Patient Cluster</span>
+      <span class="chip" style="background:${clusterCol}18;color:${clusterCol};border:1px solid ${clusterCol}44;">
+        ${clusterLbl} ${d.cluster_group}
+      </span>
+    </div>
+
+    <div class="meta-row">
+      Processed in ${d.processing_time_ms.toFixed(0)} ms
+      · Models: KNN · XGBoost · RF · KMeans
+    </div>
+  `;
+
+  // Animate bars after render
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const sb = document.getElementById('scoreBar');
+      const hb = document.getElementById('heartBar');
+      const db = document.getElementById('diabBar');
+      if (sb) sb.style.width = `${Math.min(d.vulnerability_score, 100)}%`;
+      if (hb) hb.style.width = `${heartPct}%`;
+      if (db) db.style.width = `${diabPct}%`;
+    }, 80);
+  });
+
+  // Scroll result panel into view on mobile
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{
+  "final_heart_model.pkl": {
+    "model_name": "KNN",
+    "cv_auc": 0.8986843608936632,
+    "test_auc": 0.948051948051948,
+    "params": {
+      "n_neighbors": 11
+    },
+    "dataset": "heart",
+    "task": "classification",
+    "features": "heart_selected_features.pkl",
+    "scaler": "scaler_heart.pkl"
+  },
+  "final_diabetes_model.pkl": {
+    "model_name": "XGBoost",
+    "cv_auc": 0.8240488628312193,
+    "test_auc": 0.8274002921377123,
+    "params": {
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "scale_pos_weight": 5
+    },
+    "dataset": "diabetes",
+    "task": "classification",
+    "features": "diabetes_selected_features.pkl",
+    "scaler": "scaler_diabetes.pkl"
+  },
+  "final_adult_model.pkl": {
+    "model_name": "XGBoost",
+    "cv_auc": 0.9246988082323625,
+    "test_auc": 0.9268586466436929,
+    "params": {
+      "max_depth": 4,
+      "learning_rate": 0.15,
+      "min_child_weight": 3
+    },
+    "dataset": "adult",
+    "task": "classification",
+    "features": "adult_selected_features.pkl",
+    "scaler": "scaler_adult.pkl"
+  },
+  "final_insurance_model.pkl": {
+    "model_name": "RandomForest",
+    "cv_r2": 0.8154449100244413,
+    "test_r2": 0.8742746100968399,
+    "rmse_usd": 4262.06354055753,
+    "params": {
+      "max_depth": 6,
+      "max_features": 0.8,
+      "n_estimators": 50
+    },
+    "dataset": "insurance",
+    "task": "regression",
+    "target_transform": "log1p",
+    "features": "insurance_selected_features.pkl",
+    "scaler": "scaler_insurance.pkl"
+  },
+  "final_coil_kmeans.pkl": {
+    "model_name": "KMeans",
+    "best_k": 2,
+    "silhouette": 0.18932291865348816,
+    "pca_variant": "pca90",
+    "cluster_profiles": {
+      "0": {
+        "size": 3706,
+        "caravan_rate_pct": 3.94,
+        "risk": "LOW"
+      },
+      "1": {
+        "size": 2116,
+        "caravan_rate_pct": 9.55,
+        "risk": "HIGH"
+      }
+    },
+    "dataset": "coil",
+    "task": "clustering"
+  }
+}

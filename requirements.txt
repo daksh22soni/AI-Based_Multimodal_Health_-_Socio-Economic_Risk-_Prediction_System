@@ -1,0 +1,61 @@
+# =============================================================================
+# requirements.txt
+# AI-Based Health & Socio-Economic Risk Prediction System
+# Optimized for: RTX 2050 (4GB VRAM) | i5-11th Gen | 8GB RAM
+# =============================================================================
+
+# ── Core Data & ML ────────────────────────────────────────────────────────────
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.4.2
+
+# ── Gradient Boosting (GPU-ready) ─────────────────────────────────────────────
+# Install CUDA build separately if GPU is available:
+# pip install xgboost --upgrade  (auto-detects CUDA)
+xgboost==2.0.3
+
+# ── Hyperparameter Tuning ─────────────────────────────────────────────────────
+optuna==3.6.1
+
+# ── Imbalanced Data ───────────────────────────────────────────────────────────
+imbalanced-learn==0.12.3
+
+# ── Model Persistence ─────────────────────────────────────────────────────────
+joblib==1.4.2
+
+# ── Progress Tracking ─────────────────────────────────────────────────────────
+tqdm==4.66.4
+
+# ── Visualization (lightweight — no seaborn) ──────────────────────────────────
+matplotlib==3.9.0
+
+# ── Explainability (SHAP — Phase 3 bonus) ─────────────────────────────────────
+shap==0.45.1
+
+# ── Backend API ───────────────────────────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.7.1
+python-multipart==0.0.9
+
+# ── HTTP client (for frontend-backend testing) ────────────────────────────────
+httpx==0.27.0
+
+# =============================================================================
+# INSTALLATION INSTRUCTIONS
+# =============================================================================
+# 1. Create virtual environment:
+#    python -m venv venv
+#    venv\Scripts\activate          (Windows)
+#    source venv/bin/activate       (Linux/Mac)
+#
+# 2. Install requirements:
+#    pip install -r requirements.txt
+#
+# 3. For XGBoost GPU support (RTX 2050):
+#    pip install xgboost --upgrade
+#    (XGBoost 2.x auto-detects CUDA — no separate build needed)
+#
+# 4. Verify GPU detection:
+#    python -c "import xgboost as xgb; print(xgb.__version__)"
+# =============================================================================
