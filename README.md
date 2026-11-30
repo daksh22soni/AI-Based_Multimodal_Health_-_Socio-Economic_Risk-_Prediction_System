@@ -1,9 +1,6 @@
 # AI-Based Multimodal Health & Socio-Economic Risk Prediction System
 
 A multi-model machine learning system that combines five independent models, each trained on a different public dataset, into a single **vulnerability score (0–100)** and a risk level (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`). A FastAPI backend serves the models and a single-page HTML frontend collects the inputs.
-
-> **Disclaimer:** This is an academic project (Predictive Analysis course). It is not a medical device and must not be used for diagnosis or for real insurance, credit or employment decisions.
-
 ---
 
 ## What it does
@@ -206,7 +203,3 @@ These were found while reviewing the project and are worth fixing before publish
 - [UCI Adult Income](https://archive.ics.uci.edu/dataset/2/adult)
 - [Medical Cost Personal Dataset (insurance)](https://www.kaggle.com/datasets/mirichoi0218/insurance)
 - [COIL 2000 Insurance Company Benchmark](https://archive.ics.uci.edu/dataset/125/insurance+company+benchmark+coil+2000)
-
-## License
-
-No license specified yet. Add one (for example MIT) before making the repository public.
